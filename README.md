@@ -872,3 +872,11 @@ For questions, issues, or feature requests, please open a GitHub issue.
 **Built with ❤️ for better, fairer, and more transparent college placements**
 
 **No assumptions. No shortcuts. Just working logic.**
+
+## Interactive browser demo
+
+[Open Placement eligibility](https://portfoliork-gamma.vercel.app/demos/placement-llm.html)
+
+Check a fictional candidate against sample roles in jobs.json. These are project examples, not current hiring policies. Only the mandatory eligibility rules are checked.
+
+Open [the standalone HTML file](browser-demo/index.html) locally to try it offline. It runs entirely in the browser without a server, account or API key.

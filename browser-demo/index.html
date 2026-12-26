@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placement eligibility · Rahul Kadyan</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--t:#a6a5ff;--rule:#2d3040}
+body{background:radial-gradient(ellipse at 80% -20%,#292347,transparent 58%),#090a10;color:#f6f6fe;min-height:100vh;margin:0;font:16px/1.6 system-ui,sans-serif}
+main{width:min(1100px,89%);margin:auto;padding-bottom:65px}
+header,footer,.line{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--rule)}
+a{color:inherit;text-decoration:none;font-size:15px}
+a:hover{color:var(--t);text-decoration:underline}
+h1{font-size:clamp(34px,5vw,66px);letter-spacing:-.06em;line-height:1.1;margin:12px 0 18px}
+p,footer{color:#b7bbcb;max-width:730px;margin:0}
+small{display:block;color:var(--t);font:12px/1.5 monospace;text-transform:uppercase;letter-spacing:.1em}
+main>small{margin-top:55px}
+section{display:grid;grid-template-columns:2fr 3fr;gap:21px;margin:34px 0}
+form,article{background:#12141ef2;border:1px solid var(--rule);border-radius:20px;padding:clamp(20px,3vw,34px);min-width:0;overflow-wrap:anywhere}
+article{background:linear-gradient(150deg,color-mix(in srgb,var(--t) 9%,#141522),#10111a)}
+label{display:block;font-size:14px;margin-top:16px;color:#d3d4e2}
+select,input,textarea,button{display:block;max-width:100%;width:100%;border-radius:9px;font:inherit;color:inherit;background:#0c0d15;border:1px solid #393948;padding:10px;margin-top:6px;accent-color:var(--t)}
+textarea{resize:vertical;min-height:165px;font:14px/1.6 monospace}
+input[type=range]{padding:0;margin:14px 0;cursor:ew-resize}
+button{cursor:pointer;background:var(--t);color:#10131a;font-weight:650;margin-top:20px}
+button:hover{filter:brightness(1.15)}
+h2{margin:10px 0 16px;letter-spacing:-.04em;font-size:clamp(24px,3vw,38px);line-height:1.25}
+.line{flex-wrap:wrap;border-top:1px solid #ffffff20;padding:12px 0;color:#c8cbd9;font-size:15px}
+b{color:var(--t)}
+.chart{width:100%;display:block;margin:22px 0;background:repeating-linear-gradient(0deg,#ffffff12 0 1px,transparent 1px 25%)}
+footer{font-size:13px}
+@media(max-width:740px){section{grid-template-columns:1fr}main>small{margin-top:34px}header{height:66px}}
+</style>
+</head>
+<body>
+<main>
+<header><a href="https://portfoliork-gamma.vercel.app/projects/placement-llm">← Case study</a><a href="https://github.com/soulrahulrk/college-placement-intelligence">GitHub source ↗</a></header>
+<small>Interactive demo &nbsp; / &nbsp; Rule engine</small><h1>Placement eligibility</h1>
+<p>Check a fictional candidate against sample roles in jobs.json. These are project examples, not current hiring policies. Only the mandatory eligibility rules are checked.</p>
+<section>
+<form><small>Candidate profile</small><label>Example role<select id="job"></select></label><label>CGPA (0–10)<input id="cgpa" type="number" min="0" max="10" step=".1" value="8.6" required></label><label>Backlogs<input id="back" type="number" min="0" max="100" value="0" required></label><label>Skills, comma separated<input id="skills" value="DSA, Python, SQL"></label></form>
+<article aria-live="polite"><small>Rule check</small><div id="results"></div></article>
+</section>
+<footer>Runs in your browser. Inputs stay on this device and reset on reload.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const form=document.querySelector('form');
+const data=[{"name": "C001 · Full Stack Developer", "rules": {"min_cgpa": 8.3, "max_backlogs": 0, "mandatory_skills": ["DSA", "Python"], "preferred_skills": ["AWS", "Docker"]}}, {"name": "C002 · SDE-1", "rules": {"min_cgpa": 7.8, "max_backlogs": 0, "mandatory_skills": ["SQL", "Java"], "preferred_skills": ["React", "Docker"]}}, {"name": "C003 · SDE-1", "rules": {"min_cgpa": 7.9, "max_backlogs": 0, "mandatory_skills": ["Java", "DSA"], "preferred_skills": ["Docker", "Git"]}}, {"name": "C004 · Data Analyst", "rules": {"min_cgpa": 7.8, "max_backlogs": 0, "mandatory_skills": ["Python", "SQL"], "preferred_skills": ["Docker", "React"]}}, {"name": "C005 · Backend Developer", "rules": {"min_cgpa": 6.1, "max_backlogs": 2, "mandatory_skills": ["JavaScript", "React"], "preferred_skills": ["AWS", "Machine Learning"]}}, {"name": "C006 · Data Analyst", "rules": {"min_cgpa": 6.3, "max_backlogs": 2, "mandatory_skills": ["Python", "DSA"], "preferred_skills": ["Machine Learning", "Docker"]}}, {"name": "C007 · ML Engineer", "rules": {"min_cgpa": 6.3, "max_backlogs": 1, "mandatory_skills": ["DSA", "React"], "preferred_skills": ["Docker", "AWS"]}}, {"name": "C008 · ML Engineer", "rules": {"min_cgpa": 7.1, "max_backlogs": 0, "mandatory_skills": ["DSA", "C++"], "preferred_skills": ["SQL", "Git"]}}, {"name": "C009 · Frontend Developer", "rules": {"min_cgpa": 7.4, "max_backlogs": 1, "mandatory_skills": ["C++", "DSA"], "preferred_skills": ["SQL", "React"]}}, {"name": "C010 · Data Analyst", "rules": {"min_cgpa": 7.0, "max_backlogs": 1, "mandatory_skills": ["C++", "Java"], "preferred_skills": ["SQL", "React"]}}, {"name": "C011 · Frontend Developer", "rules": {"min_cgpa": 6.6, "max_backlogs": 1, "mandatory_skills": ["Python", "SQL"], "preferred_skills": ["Angular", "DSA"]}}, {"name": "C012 · Software Engineer", "rules": {"min_cgpa": 6.5, "max_backlogs": 2, "mandatory_skills": ["SQL", "Python"], "preferred_skills": ["React", "DSA"]}}];
+const results=$('results');
+function add(tag,text,parent=results){
+ const el=document.createElement(tag);
+ el.textContent=text;parent.append(el);return el;
+}
+function line(label,value){
+ const row=add('div','');row.className='line';
+ add('span',label,row);add('b',value,row);
+}
+function choices(id,labels){
+ labels.forEach((label,i)=>$(id).add(new Option(label,i)));
+}
+function plot(series,index){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 500 160');svg.setAttribute('class','chart');svg.setAttribute('aria-hidden','true');
+ const mx=Math.max(...series),mn=Math.min(...series);
+ const points=series.map((n,i)=>[8+484*i/Math.max(series.length-1,1),150-140*(n-mn)/(mx-mn||1)]);
+ const path=document.createElementNS(svg.namespaceURI,'polyline');
+ path.setAttribute('points',points.join(' '));path.setAttribute('stroke','var(--t)');path.setAttribute('stroke-width','2.5');path.setAttribute('fill','none');svg.append(path);
+ const dot=document.createElementNS(svg.namespaceURI,'circle');
+ dot.setAttribute('cx',points[index][0]);dot.setAttribute('cy',points[index][1]);dot.setAttribute('r','6');dot.setAttribute('fill','white');svg.append(dot);results.append(svg);
+}
+choices('job',data.map(j=>j.name));
+function update(){
+ results.replaceChildren();
+ if(!form.checkValidity()){add('p','Enter a CGPA from 0 to 10 and a whole number of backlogs.');return}
+const r=data[+$('job').value].rules;
+const skills=$('skills').value.toLowerCase().split(',').map(s=>s.trim());
+const missing=r.mandatory_skills.filter(s=>!skills.includes(s.toLowerCase()));
+const grade=+$('cgpa').value>=r.min_cgpa,back=+$('back').value<=r.max_backlogs;
+add('h2',grade&&back&&!missing.length?'Eligible':'Requirements missing');
+line('CGPA ≥ '+r.min_cgpa,grade?'Pass':'Below minimum');line('Backlogs ≤ '+r.max_backlogs,back?'Pass':'Above limit');line('Required skills',r.mandatory_skills.join(', '));line('Missing skills',missing.join(', ')||'None');
+}
+form.onsubmit=e=>e.preventDefault();
+form.oninput=update;
+update();
+</script>
+</body></html>
