@@ -75,7 +75,7 @@ st.markdown("""
     .main-header {
         font-size: 2.5rem;
         font-weight: bold;
-        color: #1f77b4;
+        color:var(--brand);
         text-align: center;
         margin-bottom: 1rem;
     }
@@ -111,6 +111,29 @@ st.markdown("""
         border-radius: 0.5rem;
         border-left: 4px solid #28a745;
     }
+
+    .stApp { --brand:#7351cc; --card-line:color-mix(in srgb,currentColor 14%, transparent); }
+    [data-testid="stMainBlockContainer"] {max-width:1260px; padding-top:4.5rem;}
+    [data-testid="stSidebar"] {border-right:1px solid var(--card-line)}
+    [data-testid="stSidebar"] h2 {font-size:1.25rem; letter-spacing:-.03em}
+    .stApp h1,.stApp h2,.stApp h3{letter-spacing:-.035em;line-height:1.2;text-wrap:balance}
+    [data-testid="stMetric"] {border:1px solid var(--card-line);padding:1.1rem;border-radius:16px;background:color-mix(in srgb,var(--brand) 5%,transparent)}
+    [data-testid="stMetricValue"]{font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+    .stApp .stButton>button,.stApp .stDownloadButton>button{min-height:44px;border-radius:10px;font-weight:600}
+    .stApp .stTabs [role="tab"]{padding:0 14px;min-height:44px}
+    .stApp .stTabs [aria-selected="true"]{color:var(--brand);font-weight:650}
+    .stApp .stTabs [data-baseweb="tab-highlight"]{background:var(--brand)}
+    .studio-head{background:repeating-radial-gradient(circle at 110% 110%,transparent 0 22px,#ffffff16 23px 24px),linear-gradient(110deg,#29204b,#6746c8);border-radius:22px;padding:clamp(22px,4vw,48px);margin:0 0 20px;overflow:hidden}
+    .stApp .studio-head h1{color:white!important;font-size:clamp(29px,4vw,50px)!important;padding:8px 0 12px;letter-spacing:-.045em}
+    .studio-head p{color:#f2f5ff;font-size:16px;margin:0;max-width:620px}
+    .studio-head strong{font-size:12px;letter-spacing:.11em;color:#e6eeff;text-transform:uppercase}
+    @media(max-width:620px){[data-testid="stMainBlockContainer"]{padding-inline:1rem}.stApp .stTabs [role="tab"]{padding-inline:8px}}
+    @media(prefers-reduced-motion:reduce){.stApp *{transition:none!important;animation:none!important}}
+
+    .stApp .metric-card{background:color-mix(in srgb,var(--brand) 7%,transparent);border:1px solid var(--card-line);border-radius:15px;padding:20px}
+    .stApp .danger-box,.stApp .warning-box,.stApp .success-box{border-radius:14px;line-height:1.6}
+    .stApp .main-header{color:inherit;text-align:left;letter-spacing:-.04em;font-size:2.1rem}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -151,7 +174,7 @@ def load_data():
 def render_sidebar():
     """Render sidebar with navigation and filters"""
     with st.sidebar:
-        st.markdown('<h1 style="color: #1f77b4;"> Placement Intelligence</h1>', unsafe_allow_html=True)
+        st.markdown('<h1 style="color:var(--brand);"> Placement Intelligence</h1>', unsafe_allow_html=True)
         st.markdown("---")
         
         page = st.radio(
@@ -188,9 +211,7 @@ def render_sidebar():
 
 def render_overview_dashboard(students: List[StudentProfile], companies: List[JobDescription], logs: List[PlacementLog]):
     """Main overview dashboard"""
-    st.markdown('<div class="main-header">College Placement Intelligence System</div>', unsafe_allow_html=True)
-    st.markdown('<p style="text-align: center; color: #666;">Resume Credibility  Risk Assessment  Explainable Decisions</p>', unsafe_allow_html=True)
-    st.markdown("---")
+    st.markdown("""<div class="studio-head"><strong>Placement office</strong><h1>Placement intelligence</h1><p>Review candidate readiness, résumé credibility and placement risks.</p></div>""", unsafe_allow_html=True)
     
     # Key Metrics
     col1, col2, col3, col4 = st.columns(4)

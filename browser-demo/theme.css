@@ -1,0 +1,138 @@
+:root {
+  --bg: #f6f6fc;
+  --ink: #201d40;
+  --muted: #615d7a;
+  --accent: #6344c5;
+  --line: #e4e1ef;
+}
+.placement {
+  grid-template-columns: 1fr 1.35fr;
+}
+.inputs {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.panel h2 {
+  font-size: 21px;
+}
+.panel h2 svg {
+  color: var(--accent);
+}
+.hero-title {
+  background: linear-gradient(110deg, #29204b, #6746c8);
+  color: white;
+  padding: clamp(24px, 4vw, 54px);
+  border-radius: 22px;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 22px;
+}
+.hero-title:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    circle at 91% 112%,
+    transparent 0 18px,
+    #ffffff4a 19px 20px
+  );
+  mask-image: linear-gradient(to left, black, transparent 43%);
+}
+.hero-title p {
+  color: #e3dbff;
+  max-width: 70%;
+}
+.stack > small {
+  margin-top: -9px;
+}
+.notice {
+  font-size: 13px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 16px;
+  color: var(--muted);
+  margin-top: 14px;
+}
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: #fff2e7;
+  color: #914615;
+  border-radius: 14px;
+  padding: 23px;
+  margin: 25px 0 8px;
+}
+.verdict.pass {
+  background: #e4f8f0;
+  color: #0b7354;
+}
+.verdict p {
+  font-size: 14px;
+  color: inherit;
+  margin-top: 3px;
+}
+.meter {
+  border-radius: 50%;
+  background: conic-gradient(currentColor var(--ratio), #0001 0);
+  padding: 7px;
+  flex: none;
+}
+.meter b {
+  background: white;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  height: 64px;
+  width: 64px;
+  font-size: 19px;
+}
+.criterion {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 19px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.criterion:last-child {
+  border: none;
+}
+.criterion span {
+  font-weight: 650;
+  font-size: 13px;
+}
+.yes {
+  color: #0b7354;
+}
+.no {
+  color: #914615;
+}
+@media (max-width: 845px) {
+  .placement {
+    grid-template-columns: 1fr;
+  }
+  .hero-title p {
+    max-width: none;
+  }
+  .criterion span {
+    grid-column: 2;
+  }
+  .verdict {
+    padding: 16px;
+    gap: 12px;
+  }
+  .meter b {
+    width: 47px;
+    height: 47px;
+  }
+  .panel h2 {
+    font-size: 18px;
+  }
+  .hero-title:before {
+    opacity: 0.4;
+  }
+}
