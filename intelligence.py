@@ -340,6 +340,22 @@ Don't give up! Use this feedback to strengthen your profile for future opportuni
 """
 
 
+def skill_review(student, company):
+    """Compare declared skills and requirements without inferring ability."""
+    def normalize(value):
+        return " ".join(value.casefold().split())
+
+    declared = {normalize(skill.name) for skill in student.skills}
+    required = {}
+    for label in company.eligibility_rules.mandatory_skills:
+        if normalize(label):
+            required.setdefault(normalize(label), label.strip())
+    return {
+        "matched": [label for key, label in required.items() if key in declared],
+        "unlisted": [label for key, label in required.items() if key not in declared],
+    }
+
+
 def generate_officer_explanation(
     student: StudentProfile,
     company: JobDescription,
@@ -406,6 +422,10 @@ Skills ({len(student.skills)}):
     report += f"Risk Tolerance: {company.risk_tolerance.upper()}\n"
     report += f"Min CGPA: {company.eligibility_rules.min_cgpa}\n"
     report += f"Required Skills: {', '.join(company.eligibility_rules.mandatory_skills)}\n"
+    review = skill_review(student, company)
+    report += "Listed matches: " + (", ".join(review["matched"]) or "None") + "\n"
+    report += "Ask about missing evidence: " + (", ".join(review["unlisted"]) or "None") + "\n"
+
     
     report += f"\n--- RECOMMENDATION ---\n"
     if decision == "selected":
@@ -495,13 +515,9 @@ def match_student_to_job(
         )
     
     # Step 4: Calculate skill match score
-    student_skill_names = {s.name.lower() for s in student.skills}
-    required_skills_met = sum(
-        1 for req_skill in company.eligibility_rules.mandatory_skills
-        if req_skill.lower() in student_skill_names
-    )
-    
-    total_required = len(company.eligibility_rules.mandatory_skills)
+    review = skill_review(student, company)
+    required_skills_met = len(review["matched"])
+    total_required = required_skills_met + len(review["unlisted"])
     skill_match_ratio = required_skills_met / total_required if total_required > 0 else 0
     
     # Check DSA requirement for tech roles

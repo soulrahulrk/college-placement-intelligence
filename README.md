@@ -880,3 +880,7 @@ For questions, issues, or feature requests, please open a GitHub issue.
 Check a fictional candidate against sample roles in jobs.json. These are project examples, not current hiring policies. Only the mandatory eligibility rules are checked.
 
 Open [the standalone HTML file](browser-demo/index.html) locally to try it offline. It runs entirely in the browser without a server, account or API key.
+
+### Reviewing skill evidence
+
+Run `python -m unittest test_review` with Pydantic 2 and Faker. The Python officer report separates matched requirements from skills needing confirmation. Repeated labels count once after whitespace and case normalization. C and C++ remain distinct. A missing entry is a prompt for a human reviewer. The pre-existing scoring policies are illustrative and have not been validated for selection decisions. [Text matching reference](https://github.com/srbhr/Resume-Matcher/blob/e4411fdca/apps/backend/app/services/text_match.py).
