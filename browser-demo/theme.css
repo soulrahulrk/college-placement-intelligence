@@ -136,3 +136,50 @@
     opacity: 0.4;
   }
 }
+
+.ranking {
+  margin-top: 22px;
+}
+.ranking .between,
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.ranking p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 10px 0 16px;
+}
+.skill-list button,
+.eligible-toggle,
+.rank-grid button {
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.rank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 10px;
+}
+.rank-grid button {
+  text-align: left;
+  padding: 15px;
+}
+.rank-grid span {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.skill-list button:disabled,
+.rank-grid button[aria-pressed='true'],
+.eligible-toggle[aria-pressed='true'],
+.rank-grid button:hover {
+  background: #ecf6ee;
+  border-color: #489374;
+  color: #19553b;
+}

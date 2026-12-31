@@ -9,17 +9,30 @@ import {
 import jobs from './data.json';
 export const brand = 'Campus',
   Logo = GraduationCap;
+const normalize = (s) => {
+  const key = s.trim().toLowerCase();
+  return (
+    {
+      js: 'javascript',
+      reactjs: 'react',
+      'react.js': 'react',
+      'data structures and algorithms': 'dsa',
+      'data structures & algorithms': 'dsa',
+      cpp: 'c++',
+      python3: 'python',
+    }[key] || key
+  );
+};
 export default function App() {
+  const [only, shortlist] = useState(false);
+
   const [job, select] = useState(0),
     [cgpa, grade] = useState('8.6'),
     [back, change] = useState('0'),
     [skills, edit] = useState('DSA, Python, SQL');
   const { rules: r, name } = jobs[job],
-    known = skills
-      .toLowerCase()
-      .split(',')
-      .map((s) => s.trim());
-  const missing = r.mandatory_skills.filter((s) => !known.includes(s.toLowerCase()));
+    known = skills.toLowerCase().split(',').map(normalize);
+  const missing = r.mandatory_skills.filter((s) => !known.includes(normalize(s)));
   const valid =
     cgpa !== '' &&
     back !== '' &&
@@ -29,6 +42,16 @@ export default function App() {
     Number.isInteger(+back) &&
     +back >= 0 &&
     +back <= 100;
+  const ranked = jobs
+    .map(({ name, rules }, i) => {
+      const gaps = rules.mandatory_skills.filter((k) => !known.includes(normalize(k)));
+      if (+cgpa < rules.min_cgpa) gaps.push(rules.min_cgpa + ' CGPA');
+      if (+back > rules.max_backlogs) gaps.push('≤ ' + rules.max_backlogs + ' backlogs');
+      const preferred = rules.preferred_skills.filter((k) => known.includes(normalize(k)));
+      return { name, gaps, preferred, i };
+    })
+    .sort((a, b) => a.gaps.length - b.gaps.length || b.preferred.length - a.preferred.length);
+  const eligible = ranked.filter((r) => !r.gaps.length);
   const rows = [
     ['Academic score', 'Minimum ' + r.min_cgpa + ' CGPA', +cgpa >= r.min_cgpa, cgpa + ' CGPA'],
     ['Backlogs', 'Maximum ' + r.max_backlogs, +back <= r.max_backlogs, back + ' listed'],
@@ -44,7 +67,7 @@ export default function App() {
     <>
       <div className="hero-title">
         <h1>Placement eligibility</h1>
-        <p>Compare a sample profile with the mandatory requirements for a role.</p>
+        <p>Check your profile against all 12 sample roles and see what each one requires.</p>
       </div>
       <div className="grid placement">
         <section className="panel stack">
@@ -103,13 +126,35 @@ export default function App() {
               onChange={(e) => edit(e.target.value)}
             />
           </label>
-          <small>Separate skills with commas.</small>
+          <small>Separate skills with commas, or add a requirement below.</small>
+          <div className="skill-list">
+            {[...new Set(jobs.flatMap((j) => j.rules.mandatory_skills))].map((k) => (
+              <button
+                type="button"
+                key={k}
+                disabled={known.includes(normalize(k))}
+                onClick={() =>
+                  edit(
+                    [
+                      ...skills
+                        .split(',')
+                        .map((s) => s.trim())
+                        .filter(Boolean),
+                      k,
+                    ].join(', ')
+                  )
+                }
+              >
+                {known.includes(normalize(k)) ? '✓' : '+'} {k}
+              </button>
+            ))}
+          </div>
           <div className="notice">
             Use fictional details. These rules come from sample listings and do not reflect current
             hiring policies.
           </div>
         </section>
-        <section className="panel review" aria-live="polite">
+        <section className="panel review" tabIndex={-1} aria-live="polite">
           <div className="between">
             <h2 className="flex">
               <BriefcaseBusiness size={21} />
@@ -151,6 +196,49 @@ export default function App() {
           )}
         </section>
       </div>
+      {valid && (
+        <section className="panel ranking">
+          <div className="between">
+            <h2>
+              {eligible.length} of {jobs.length} roles eligible
+            </h2>
+            <button
+              className="eligible-toggle"
+              aria-pressed={only}
+              onClick={() => shortlist(!only)}
+            >
+              Eligible only
+            </button>
+          </div>
+          <p>
+            Fewest missing requirements first. Preferred skills break ties. Select a role for its
+            full checklist.
+          </p>
+          <div className="rank-grid">
+            {(only ? eligible : ranked).map(({ name, gaps, preferred, i }) => (
+              <button
+                key={name}
+                aria-pressed={job === i}
+                onClick={() => {
+                  select(i);
+                  document.querySelector('.review').focus({ preventScroll: true });
+                  document.querySelector('.review').scrollIntoView({ block: 'center' });
+                }}
+              >
+                <b>{name}</b>
+                <span className={gaps.length ? 'no' : 'yes'}>
+                  {gaps.length
+                    ? 'Needs ' + gaps.join(' · ')
+                    : 'Eligible' + (preferred.length ? ' · ' + preferred.join(', ') : '')}
+                </span>
+              </button>
+            ))}
+          </div>
+          {only && !eligible.length && (
+            <p>No eligible roles yet. Turn off the filter to review skill and academic gaps.</p>
+          )}
+        </section>
+      )}
     </>
   );
 }
